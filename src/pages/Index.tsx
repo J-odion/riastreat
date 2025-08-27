@@ -67,16 +67,18 @@ const Index = () => {
       <footer className="bg-secondary/50 border-t py-12">
         <div className="container mx-auto px-4 text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="w-8 h-8 royal-gradient rounded-full flex items-center justify-center">
-              <span className="text-white text-sm">👑</span>
+            <div className="w-8 h-8 overflow-hidden royal-gradient rounded-full flex items-center justify-center">
+
+              <img src="riastreat.jpg" />
+
             </div>
-            <span className="font-royal text-2xl text-royal">Royal Pastry</span>
+            <span className="font-royal text-2xl text-royal">Ria's Treat</span>
           </div>
           <p className="text-muted-foreground font-body">
-            Premium artisanal doughnuts crafted with royal precision
+            Taste of luxury in every bite.
           </p>
           <p className="text-sm text-muted-foreground mt-2">
-            © 2024 Royal Pastry. All rights reserved.
+            © 2025 Riastreat. All rights reserved.
           </p>
         </div>
       </footer>

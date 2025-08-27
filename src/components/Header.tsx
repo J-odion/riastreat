@@ -16,12 +16,12 @@ export const Header = () => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 royal-gradient rounded-full flex items-center justify-center">
+            <div className="w-12 h-12 overflow-hidden animate-spin royal-gradient rounded-full flex items-center justify-center">
               <img src="riastreat.jpg" />
             </div>
             <div>
-              <h1 className="font-royal text-3xl text-royal">Royal Pastry</h1>
-              <p className="text-sm text-muted-foreground font-body">Premium Artisanal Doughnuts</p>
+              <h1 className="font-royal text-3xl text-royal">Ria's Treat</h1>
+              <p className="text-sm text-muted-foreground font-body">Taste of luxury in every bite.</p>
             </div>
           </div>
 
