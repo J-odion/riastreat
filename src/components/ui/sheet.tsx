@@ -59,7 +59,11 @@ const SheetContent = React.forwardRef<
     <SheetOverlay />
     <SheetPrimitive.Content
       ref={ref}
-      className={cn(sheetVariants({ side }), className)}
+      className={cn(
+        sheetVariants({ side }),
+        "overflow-y-auto max-h-screen", // Add overflow-y-auto and max-h-screen
+        className
+      )}
       {...props}
     >
       {children}
