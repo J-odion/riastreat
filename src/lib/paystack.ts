@@ -3,7 +3,7 @@
 
 export const PAYSTACK_CONFIG = {
   // Test keys (replace with live keys for production)
-  publicKey: "pk_test_a67567b3a4d1734325a2f9c2d56cfc260db0dc15",
+  publicKey: "pk_live_4bf6efec9b25eb294cd4747638785052d49cdbe0",
   
   // Supported payment channels
   channels: ["card", "bank", "ussd", "qr", "mobile_money", "bank_transfer"],
@@ -31,7 +31,7 @@ export const PAYSTACK_CONFIG = {
 
 // Helper function to generate unique reference
 export const generatePaymentReference = () => {
-  return `royal-pastry-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  return `Ria\'s-Treat-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 };
 
 // Convert price to kobo (Paystack expects amount in kobo)

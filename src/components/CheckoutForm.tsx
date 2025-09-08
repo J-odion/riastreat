@@ -61,6 +61,7 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
     },
   };
 
+  console.log('Paystack Config:', config);
   const initializePayment = usePaystackPayment(config);
 
   const onSuccess = (reference: any) => {
