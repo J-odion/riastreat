@@ -19,6 +19,15 @@ export const products: Product[] = [
     category: "glazed"
   },
   {
+    id: 2321,
+    name: "Ria Special Doughnut - Box of 1",
+    price: 1000.0,
+    image: "/1.jpeg",
+    images: ["/1.jpeg", "/2.jpeg"],
+    description: "Classic chocolate glazed doughnut",
+    category: "glazed"
+  },
+  {
     id: 1.2,
     name: "Glazed Doughnut - Box of 6",
     price: 10000.0,
