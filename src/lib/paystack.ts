@@ -31,7 +31,7 @@ export const PAYSTACK_CONFIG = {
 
 // Helper function to generate unique reference
 export const generatePaymentReference = () => {
-  return `Ria\'s-Treat-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  return `Rias-Treat-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 };
 
 // Convert price to kobo (Paystack expects amount in kobo)
