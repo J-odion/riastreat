@@ -8,7 +8,7 @@ import { formatPrice } from "@/lib/products";
 import { usePaystackPayment } from "react-paystack";
 import { useToast } from "@/hooks/use-toast";
 import { PAYSTACK_CONFIG, generatePaymentReference, priceToKobo } from "@/lib/paystack";
-import { Crown, Mail, Phone, MapPin, User } from "lucide-react";
+import { Crown, Mail, Phone, MapPin, User, Truck, Store } from "lucide-react";
 
 interface CheckoutFormProps {
   onBack: () => void;
@@ -26,6 +26,9 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
     address: "",
   });
 
+  const [deliveryMethod, setDeliveryMethod] = useState<"pickup" | "delivery">("pickup");
+  const [agreeDeliveryFee, setAgreeDeliveryFee] = useState(false);
+  const [agreeOrderId, setAgreeOrderId] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const config = {
@@ -48,20 +51,27 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
           value: customerInfo.phone,
         },
         {
-          display_name: "Delivery Address",
-          variable_name: "delivery_address",
-          value: customerInfo.address,
+          display_name: "Delivery Option",
+          variable_name: "delivery_option",
+          value: deliveryMethod,
+        },
+        {
+          display_name: "Delivery Address / Pickup Address",
+          variable_name: "address",
+          value:
+            deliveryMethod === "pickup"
+              ? "7 Kano Street, Area 1, Behind the Zoo"
+              : customerInfo.address,
         },
         {
           display_name: "Items",
           variable_name: "items",
-          value: items.map(item => `${item.name} (${item.quantity}x)`).join(", "),
+          value: items.map((item) => `${item.name} (${item.quantity}x)`).join(", "),
         },
       ],
     },
   };
 
-  console.log('Paystack Config:', config);
   const initializePayment = usePaystackPayment(config);
 
   const onSuccess = (reference: any) => {
@@ -70,13 +80,7 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
       title: "Payment Successful! 🎉",
       description: `Your order has been confirmed. Reference: ${reference.reference}`,
     });
-    
-    // Clear cart and redirect
     clearCart();
-    console.log("Payment successful:", reference);
-    
-    // You can add logic here to save order details to a database
-    // or send confirmation email
   };
 
   const onClose = () => {
@@ -90,12 +94,30 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Validate form
+
+    // Validate required fields
     if (!customerInfo.email || !customerInfo.firstName || !customerInfo.lastName || !customerInfo.phone) {
       toast({
         title: "Missing Information",
         description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (deliveryMethod === "delivery" && !customerInfo.address) {
+      toast({
+        title: "Missing Address",
+        description: "Please provide your delivery address.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (deliveryMethod === "delivery" && (!agreeDeliveryFee || !agreeOrderId)) {
+      toast({
+        title: "Agreement Required",
+        description: "Please agree to the delivery fee and order ID note before proceeding.",
         variant: "destructive",
       });
       return;
@@ -115,7 +137,7 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
   };
 
   const handleInputChange = (field: string, value: string) => {
-    setCustomerInfo(prev => ({ ...prev, [field]: value }));
+    setCustomerInfo((prev) => ({ ...prev, [field]: value }));
   };
 
   return (
@@ -152,10 +174,11 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
       {/* Customer Information Form */}
       <Card className="shadow-elegant">
         <CardHeader>
-          <CardTitle className="font-display text-royal">Delivery Information</CardTitle>
+          <CardTitle className="font-display text-royal">Customer & Delivery Information</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Customer Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="firstName" className="flex items-center gap-2">
@@ -171,7 +194,6 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
                   required
                 />
               </div>
-              
               <div className="space-y-2">
                 <Label htmlFor="lastName">Last Name *</Label>
                 <Input
@@ -215,20 +237,77 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
               />
             </div>
 
+            {/* Delivery Method */}
             <div className="space-y-2">
-              <Label htmlFor="address" className="flex items-center gap-2">
-                <MapPin className="h-4 w-4" />
-                Delivery Address (Optional)
-              </Label>
-              <Input
-                id="address"
-                type="text"
-                value={customerInfo.address}
-                onChange={(e) => handleInputChange("address", e.target.value)}
-                placeholder="Enter your delivery address"
-              />
+              <Label className="font-semibold">Choose Delivery Method</Label>
+              <div className="flex gap-4">
+                <Button
+                  type="button"
+                  variant={deliveryMethod === "pickup" ? "default" : "outline"}
+                  onClick={() => setDeliveryMethod("pickup")}
+                  className="flex items-center gap-2"
+                >
+                  <Store className="h-4 w-4" /> Pick-Up
+                </Button>
+                <Button
+                  type="button"
+                  variant={deliveryMethod === "delivery" ? "default" : "outline"}
+                  onClick={() => setDeliveryMethod("delivery")}
+                  className="flex items-center gap-2"
+                >
+                  <Truck className="h-4 w-4" /> Delivery
+                </Button>
+              </div>
             </div>
 
+            {/* Pickup Info */}
+            {deliveryMethod === "pickup" && (
+              <div className="p-4 rounded-md bg-muted/30 text-sm">
+                <p className="font-medium">Pickup Address:</p>
+                <p>7 Kano Street, Area 1, Behind the Zoo</p>
+              </div>
+            )}
+
+            {/* Delivery Info */}
+            {deliveryMethod === "delivery" && (
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="address" className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4" />
+                    Delivery Address *
+                  </Label>
+                  <Input
+                    id="address"
+                    type="text"
+                    value={customerInfo.address}
+                    onChange={(e) => handleInputChange("address", e.target.value)}
+                    placeholder="Enter your delivery address"
+                    required={deliveryMethod === "delivery"}
+                  />
+                </div>
+
+                <div className="space-y-2 text-sm">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={agreeDeliveryFee}
+                      onChange={(e) => setAgreeDeliveryFee(e.target.checked)}
+                    />
+                    You will pay delivery fees yourself.
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={agreeOrderId}
+                      onChange={(e) => setAgreeOrderId(e.target.checked)}
+                    />
+                    Remember to keep your order ID safe.
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {/* Action Buttons */}
             <div className="flex gap-3 pt-4">
               <Button
                 type="button"
@@ -242,7 +321,10 @@ export const CheckoutForm = ({ onBack }: CheckoutFormProps) => {
               <Button
                 type="submit"
                 className="flex-1 gold-gradient text-royal-dark hover:opacity-90 transition-opacity"
-                disabled={isProcessing}
+                disabled={
+                  isProcessing ||
+                  (deliveryMethod === "delivery" && (!agreeDeliveryFee || !agreeOrderId))
+                }
               >
                 {isProcessing ? "Processing..." : `Pay ${formatPrice(getTotalPrice())}`}
               </Button>
